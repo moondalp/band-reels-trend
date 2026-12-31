@@ -60,7 +60,7 @@ img{display:block}
 .stat .big small{font-size:15px;font-weight:600;color:var(--heroSub);margin-left:6px;letter-spacing:0}
 .bars{display:flex;align-items:flex-end;gap:8px;height:84px}
 .bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
-.bars i{display:block;width:100%;border-radius:8px;background:rgba(255,255,255,.16);min-height:6px}
+.bars i{display:block;flex:none;width:100%;border-radius:8px;background:rgba(255,255,255,.16);min-height:6px}
 .bars div.top i{background:var(--primary)}
 .bars span{font-size:11px;color:var(--heroSub);white-space:nowrap}
 .mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -74,6 +74,7 @@ img{display:block}
 .best q{display:block;font-weight:700;font-size:15px;line-height:1.35;quotes:none;margin:2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .best .m{font-size:12px;color:#6D7A87}
 .pill{display:inline-flex;align-items:center;gap:4px;background:#000;color:#fff;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700;flex:none;white-space:nowrap}
+.dv{display:flex;flex-wrap:wrap;gap:6px}.dv span{font-size:12px;font-weight:700;background:var(--container);color:var(--textStrong);border-radius:8px;padding:4px 8px}
 .stat .sub{margin:-6px 0 0;color:var(--heroSub);font-size:13px}
 .forms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .fw{position:relative;isolation:isolate;overflow:hidden;border:0;border-radius:24px;padding:14px;text-align:left;color:#fff;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:1/1;transition:transform .15s}
@@ -269,7 +270,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 
  <section class="hero" aria-labelledby="h1">
   <div>
-   <h1 id="h1">요즘 뜨는<br><em>릴스 훅</em> 모아보기</h1>
+   <h1 id="h1">이번 주<br><em>유행 릴스</em></h1>
    <p class="asof" id="asof">불러오는 중…</p>
    <div class="seg" id="period" role="group" aria-label="기간">
     <button data-p="kr" class="on" type="button">국내</button>
@@ -323,11 +324,10 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>n==null?'–':n>=1e4?(n/1e4).toFixed(n>=1e5?0:1).replace(/\.0$/,'')+'만':n.toLocaleString('ko-KR');
 const ic=(n,c='ic')=>`<svg class="${c}"><use href="#i-${n}"/></svg>`;
-const COLS={'세션별공감':'c0','합주실':'c1','밈':'c2','공연·무대':'c3','장비':'c4','연습':'c5','기타':'c6'};
-const HOOKS=['파트별나열형','밈템플릿형','상황제목형','질문·밸런스형','퀴즈형','기타'];
-const SHORT={'파트별나열형':'파트나열','밈템플릿형':'밈','상황제목형':'상황','질문·밸런스형':'질문','퀴즈형':'퀴즈','기타':'기타'};
-const SRC={own:['우리 계정','own','B'],global:['해외','gl',null],hashtag:['해시태그','',null]};
-let OWNI='',D=[],st={p:'kr',col:null,tab:'all',q:'',hook:'',fmt:'',sort:'views'},marks=new Set();
+let COLS={},HOOKS=[],SHORT={},FORM={};
+const ICS=['list','document','refresh','comment','camera','eye','clock','heart','user','globe','link','calendar'];
+const SRC={own:['우리 계정','own','B'],global:['해외','gl',null],hashtag:['해시태그','',null],trend:['국내','',null]};
+let D=[],st={p:'kr',col:null,tab:'all',q:'',hook:'',fmt:'',sort:'views'},marks=new Set();
 try{marks=new Set(JSON.parse(localStorage.getItem('hookMarks')||'[]'))}catch(e){}
 const save=()=>{try{localStorage.setItem('hookMarks',JSON.stringify([...marks]))}catch(e){}};
 const hookText=it=>it.hook?.hook_0_3s?.text_on_screen||it.caption||'캡션 없음';
@@ -350,33 +350,27 @@ function renderHero(){
  const b=base(),h=b.filter(i=>i.hook);
  $('bigN').innerHTML=`${b.length}<small>개 모음</small>`;
  $('bigS').textContent=`그중 ${h.length}개는 첫 3초까지 뜯어봤어요`;
- $('barT').textContent=`분석한 ${h.length}개의 훅 유형`;
- const cnt=HOOKS.map(t=>[t,h.filter(i=>i.hook.hook_type===t).length]).filter(x=>x[1]);
+ $('barT').textContent=`분석한 ${h.length}개 중 많이 쓴 편집 폼 5`;
+ const cnt=HOOKS.map(t=>[t,h.filter(i=>i.hook.hook_type===t).length]).filter(x=>x[1]).sort((x,y)=>y[1]-x[1]).slice(0,5);
  const mx=Math.max(1,...cnt.map(x=>x[1]));
- $('bars').innerHTML=cnt.length?cnt.map(([t,n])=>`<div class="${n===mx?'top':''}" title="${esc(t)} ${n}개"><i style="height:${Math.round(n/mx*100)}%"></i><span>${esc(SHORT[t]||t)} ${n}</span></div>`).join(''):'<span style="color:var(--heroSub);font-size:13px">이 기간엔 분석된 훅이 아직 없습니다</span>';
+ $('bars').innerHTML=cnt.length?cnt.map(([t,n])=>`<div class="${n===mx?'top':''}" title="${esc(t)} ${n}개"><i style="height:${Math.max(6,Math.round(n/mx*62))}px"></i><span>${esc(SHORT[t]||t)} ${n}</span></div>`).join(''):'<span style="color:var(--heroSub);font-size:13px">이 기간엔 분석된 훅이 아직 없습니다</span>';
  const a=[...h].sort((x,y)=>(y.views||0)-(x.views||0))[0];
- const lbl={kr:'국내 최고 반응 훅',global:'해외 최고 반응 훅'}[st.p];
+ const lbl={kr:'이번 주 국내 1위',global:'이번 주 해외 1위'}[st.p];
  if(a){$('best').hidden=false;$('best').dataset.code=a.code;$('best').innerHTML=`${a.thumb?`<img src="${esc(a.thumb)}" alt="">`:'<div class="ph"></div>'}<div class="tx"><span class="k">${ic('heart-fill','ic s')}${lbl}</span><q>${esc(hookText(a))}</q><span class="m">${esc(a.owner)} · 재생 ${num(a.views)}</span></div><span class="pill">자세히</span>`}else $('best').hidden=true;
- if(st.p==='global'){const g=[...h].sort((x,y)=>(y.views||0)-(x.views||0)).slice(0,6),s=g.filter(i=>i.hook.duration_sec&&i.hook.duration_sec<=12).length;$('insight').textContent=`해외 상위 릴스 ${g.length}개 중 ${s}개가 12초 이하입니다. 자막 한 줄로 상황을 던지고 바로 보여 주는 짧은 형식이 많습니다.`}else $('insight').textContent=OWNI;
+ {const g=[...h].sort((x,y)=>(y.views||0)-(x.views||0)).slice(0,20),fc={};g.forEach(i=>fc[i.hook.hook_type]=(fc[i.hook.hook_type]||0)+1);const tf=Object.entries(fc).sort((x,y)=>y[1]-x[1])[0];const ds=g.map(i=>i.hook.duration_sec).filter(Boolean).sort((x,y)=>x-y),md=ds.length?ds[Math.floor(ds.length/2)]:null;
+  $('insight').textContent=tf?`${st.p==='global'?'해외':'국내'} 조회수 상위 ${g.length}개 중 ${tf[1]}개가 '${tf[0]}' 폼이에요.${md?` 길이는 가운데값 ${Math.round(md)}초.`:''}`:''}
  const vs=b.filter(i=>i.views),avg=vs.length?vs.reduce((s,i)=>s+i.views,0)/vs.length:null;
  const cm=b.reduce((s,i)=>s+(i.comments||0),0);
  $('mini').innerHTML=`<div class="glass"><b>${num(avg&&Math.round(avg))}</b><small>릴스 평균 재생</small></div><div class="glass"><b>${num(cm)}</b><small>모은 댓글 수</small></div>`;
 }
-const FORM={
- '파트별나열형':{n:'파트별 나열',ic:'list',bg:'c0',d:'한 상황을 두고 파트(또는 사람)마다 다른 반응을 차례로 보여 줘요. 마지막 한 명에서 반전.',how:'"합주 10분 전" 같은 상황 하나에 고양이(기타), 카피바라(베이스), 판다(드럼), 펭귄(보컬), 해파리(신스)가 한 컷씩. 마지막은 판다만 다른 반응으로 끝내요.'},
- '상황제목형':{n:'상황 제목',ic:'document',bg:'c1',d:'"~할 때" 자막 한 줄로 상황을 먼저 던지고, 바로 그 장면을 보여 줘요. 공감 하나로 끝나는 짧은 형식.',how:'"펭귄이 한 키 올리자고 할 때" 자막을 띄우고, 나머지 넷의 표정만 2~3초씩 이어 붙여요.'},
- '밈템플릿형':{n:'밈 템플릿',ic:'refresh',bg:'c2',d:'유행하는 소리나 밈 구조를 그대로 빌리고, 내용만 우리 상황으로 바꿔요. 소리만 들어도 아는 사람이 많아 초반 이탈이 적어요.',how:'지금 뜨는 오디오를 고르고, 박자에 맞춰 캐릭터 컷을 바꿔요. 자막은 밴드 상황으로만 교체.'},
- '질문·밸런스형':{n:'질문·밸런스',ic:'comment',bg:'c3',d:'"너라면?" 식으로 질문을 던져 댓글을 받아요. 조회수보다 댓글 수가 크게 나오는 형식.',how:'"합주 지각 vs 장비 고장, 더 싫은 건?" 두 컷을 보여 주고 마지막에 댓글로 답하게 해요.'},
- '퀴즈형':{n:'퀴즈',ic:'info',bg:'c4',d:'정답을 맞혀 보게 해서 끝까지 보게 만들어요.',how:'소리만 들려주고 "이 소리 낸 악기는?" 정답은 마지막 컷에서.'},
- '기타':{n:'기타',ic:'more',bg:'c6',d:'위 유형에 딱 맞지 않는 형식이에요.',how:'예시를 보고 쓸 만한 장치만 골라 써요.'}
-};
+
 let FG={};
 function renderForms(){
  const h=base().filter(i=>i.hook);FG={};
  h.forEach(i=>{(FG[i.hook.hook_type]=FG[i.hook.hook_type]||[]).push(i)});
  const ks=Object.keys(FG).map(k=>{const a=FG[k].sort((x,y)=>(y.views||0)-(x.views||0));const v=a.filter(i=>i.views);return{k,a,avg:v.length?v.reduce((s,i)=>s+i.views,0)/v.length:0}}).sort((x,y)=>y.avg-x.avg);
  $('formH').textContent=(st.p==='global'?'해외':'국내')+` 편집 폼 ${ks.length}개`;
- $('forms').innerHTML=ks.length?ks.map(({k,a,avg},i)=>{const f=FORM[k]||FORM['기타'];const rep=a.find(x=>x.thumb);
+ $('forms').innerHTML=ks.length?ks.map(({k,a,avg},i)=>{const f=FORM[k]||{n:k,ic:'more',bg:'c6',d:''};const rep=a.find(x=>x.thumb);
   return `<button class="fw" data-f="${esc(k)}" type="button" style="background:var(--${f.bg})">
    ${rep?`<img class="fimg" src="${esc(rep.thumb)}" alt="" loading="lazy">`:''}
    <span class="fh"><span class="fi">${ic(f.ic,'ic s')}</span><span class="rk">${i+1}위</span></span>
@@ -385,13 +379,13 @@ function renderForms(){
   </button>`}).join(''):'<p class="empty">아직 분석한 릴스가 없어요.</p>';
 }
 function fdetail(k){
- const a=FG[k]||[],f=FORM[k]||FORM['기타'],top=a[0];
+ const a=FG[k]||[],f=FORM[k]||{n:k,ic:'more',bg:'c6',d:''},top=a[0];
  $('dbody').innerHTML=`<div class="fdl">
   <span class="fi big" style="background:var(--${f.bg})">${ic(f.ic)}</span>
   <h2>${esc(f.n)}</h2>
   <p class="lead">${esc(f.d)}</p>
-  ${top?.hook?.why_it_worked?`<div class="sec"><h3>왜 먹히나 (1위 예시 기준)</h3><p>${esc(top.hook.why_it_worked)}</p></div>`:''}
-  <div class="idea sec"><h3>밴드쟁이로 바꾸면</h3><p>${esc(top?.hook?.band_remix_idea||f.how)}</p></div>
+  ${(f.why||top?.hook?.why_it_worked)?`<div class="sec"><h3>왜 먹히나</h3><p>${esc(f.why||top.hook.why_it_worked)}</p></div>`:''}
+  <div class="idea sec"><h3>밴드쟁이로 바꾸면</h3><p>${esc(f.how||top?.hook?.band_remix_idea||'')}</p></div>
   <div class="sec"><h3>예시 ${a.length}개 · 누르면 인스타로 이동</h3>
    <div class="fx">${a.map(it=>`<a class="fr" href="${esc(it.url)}" target="_blank" rel="noopener">
     <span class="th" style="background:${bg(it)}">${thumb(it)}</span>
@@ -447,7 +441,9 @@ function detail(code){
    ${h?`<span class="ht">${esc(h.hook_type)}</span>`:''}
    <div class="nums"><div><b>${num(it.views)}</b><small>재생</small></div><div><b>${num(it.likes)}</b><small>좋아요</small></div><div><b>${num(it.comments)}</b><small>댓글</small></div><div><b>${h?.duration_sec?Math.round(h.duration_sec)+'초':'–'}</b><small>길이${h?.cut_count?` · 약 ${h.cut_count}컷`:''}</small></div></div>
    ${h?`<div class="sec"><h3>첫 3초</h3><div class="h3s"><div><span>화면</span>${esc(hk.visual||'–')}</div><div><span>자막</span>${esc(hk.text_on_screen||'없음')}</div><div><span>소리</span>${esc(hk.audio||'확인 안 됨')}</div></div></div>
+   ${h.devices?.length?`<div class="sec"><h3>편집 장치</h3><div class="dv">${h.devices.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
    <div class="sec"><h3>흐름</h3><p>${esc(h.structure)}</p></div>
+   ${h.pacing?`<div class="sec"><h3>속도</h3><p>${esc(h.pacing)}</p></div>`:''}
    <div class="sec"><h3>잘된 이유</h3><p>${esc(h.why_it_worked)}</p></div>
    <div class="sec"><h3>엔딩</h3><p>${esc(h.ending||'–')}</p></div>
    <div class="idea sec"><h3>밴드쟁이로 바꾸면</h3><p>${esc(h.band_remix_idea)}</p></div>`
@@ -480,15 +476,18 @@ function bind(){
   st.tab=n;render();goList()};
 }
 fetch('data.json').then(r=>r.json()).then(j=>{
- D=j.items;
+ const end=new Date(j.collected_at+'T00:00:00'),st0=new Date(end);st0.setDate(st0.getDate()-7);
+ const ymd=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`,md=x=>`${x.getMonth()+1}월 ${x.getDate()}일`;
+ const SINCE=ymd(st0);
+ D=j.items.filter(i=>(i.date||'')>=SINCE&&(i.date||'')<=j.collected_at);
+ const RANGE=`${md(st0)} ~ ${md(end)}`;
  const gl=D.filter(isGl).length;
- $('asof').textContent=`${j.collected_at} 수집 · 국내 ${D.length-gl}개 · 해외 ${gl}개`;
- $('fHook').innerHTML='<option value="">훅 유형 전체</option>'+HOOKS.filter(h=>D.some(i=>i.hook?.hook_type===h)).map(h=>`<option>${h}</option>`).join('');
+ $('asof').textContent=`${RANGE} 올라온 릴스 · 국내 ${D.length-gl}개 · 해외 ${gl}개`;
+ (j.collections||[]).forEach((c,i)=>COLS[c]='c'+(i%7));
+ (j.forms||[]).forEach((f,i)=>{HOOKS.push(f.name);SHORT[f.name]=f.short||f.name;FORM[f.name]={n:f.name,ic:ICS[i%ICS.length],bg:'c'+(i%7),d:f.desc,how:f.band,why:f.why}});
+ $('fHook').innerHTML='<option value="">폼 전체</option>'+HOOKS.filter(h=>D.some(i=>i.hook?.hook_type===h)).map(h=>`<option>${h}</option>`).join('');
  $('fFmt').innerHTML='<option value="">형식 전체</option>'+[...new Set(D.map(i=>i.format).filter(Boolean))].map(f=>`<option>${esc(f)}</option>`).join('');
- const own=D.filter(i=>i.source==='own'&&i.hook).sort((x,y)=>(y.views||0)-(x.views||0)).slice(0,6);
- const n=own.filter(i=>i.hook.hook_type==='파트별나열형').length;
- OWNI=`우리 계정 반응 상위 ${own.length}개 중 ${n}개가 파트별 나열형입니다. 한 상황에서 파트마다 다르게 고생하고, 마지막에 반전으로 끝납니다.`;
- $('foot').textContent='출처: 인스타그램 공개 게시물(읽기 전용 수집). 재생·좋아요는 수집 시점 값이고, 컬렉션 태그는 캡션 기준이라 일부 추정이 섞여 있습니다.';
+ $('foot').textContent='출처: 인스타그램 공개 릴스(읽기 전용 수집, 장르 무관). 재생·좋아요는 수집 시점 값이고, 분야와 편집 폼은 화면과 캡션을 보고 붙인 분류라 일부 추정이 섞여 있습니다.';
  try{if(new URLSearchParams(location.search).get('p')==='global'){st.p='global';[...$('period').children].forEach(x=>x.classList.toggle('on',x.dataset.p==='global'))}}catch(e){}
  bind();render();
 }).catch(()=>{$('grid').innerHTML='<p class="empty">데이터를 불러오지 못했습니다.</p>'});
