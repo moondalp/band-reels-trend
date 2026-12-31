@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121417">
+<meta name="robots" content="noindex,nofollow">
+<script>try{if(location.hostname.endsWith('github.io'))document.documentElement.classList.add('pub')}catch(e){}</script>
 <title>릴스 훅 라이브러리</title>
 <meta name="claude:search" content="밴드·음악 공감 릴스의 첫 3초 훅과 반응 수치를 모아 둔 라이브러리 화면입니다. BANDER 디자인 시스템(노란 primary, Pretendard, 라인 아이콘)을 따르고, 휴대폰에서는 어두운 상단 통계 카드, 가로로 넘기는 컬렉션 카드, 목록형 행과 하단 탭 바로 보입니다. 컴퓨터에서는 썸네일 카드 그리드로 보입니다. 카드를 누르면 훅 구성, 흐름, 잘된 이유, 밴드 캐릭터로 바꾼 아이디어를 봅니다. 기간은 전체, 2026년, 우리 계정, 해외로 나눕니다.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -72,6 +74,36 @@ img{display:block}
 .best q{display:block;font-weight:700;font-size:15px;line-height:1.35;quotes:none;margin:2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .best .m{font-size:12px;color:#6D7A87}
 .pill{display:inline-flex;align-items:center;gap:4px;background:#000;color:#fff;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700;flex:none;white-space:nowrap}
+.stat .sub{margin:-6px 0 0;color:var(--heroSub);font-size:13px}
+.forms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fw{border:0;border-radius:24px;padding:16px;text-align:left;color:var(--title);display:flex;flex-direction:column;gap:6px;min-height:168px;transition:transform .15s}
+.fw:hover{transform:translateY(-2px)}
+.fw.w2{grid-column:span 2}
+.fh{display:flex;align-items:center;justify-content:space-between;margin-bottom:auto}
+.fi{width:36px;height:36px;border-radius:12px;background:var(--base);display:grid;place-items:center;color:var(--title)}
+.fi.big{width:52px;height:52px;border-radius:16px}
+.rk{background:var(--negBase);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:4px 9px}
+.rk2{font-size:13px;font-weight:800;color:var(--textSub)}
+.fn{font-size:18px;font-weight:800;letter-spacing:-.03em;margin-top:10px}
+.fd{font-size:13px;color:var(--textStrong);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fs{font-size:12px;color:var(--textSub)}
+.fs strong{font-size:22px;font-weight:800;color:var(--title);letter-spacing:-.03em;margin-right:2px}
+.ff{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--textSub);font-weight:600}
+.st{display:flex}
+.st img{width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid var(--base);margin-left:-8px}
+.st img:first-child{margin-left:0}
+.fdl{padding:0 28px 28px;margin-top:-30px}
+.fdl h2{font-size:24px;margin:12px 0 6px;color:var(--title);letter-spacing:-.03em}
+.fdl .lead{margin:0;color:var(--textStrong)}
+.fx{display:flex;flex-direction:column}
+.fr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);text-decoration:none;color:inherit}
+.fr .th{width:52px;flex:none;border-radius:12px}
+.fr .th .cap{font-size:8px;padding:4px;-webkit-line-clamp:5}
+.fr .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.fr .tx b{font-size:14px;font-weight:700;color:var(--title);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fr .tx small{font-size:12px;color:var(--caption)}
+.rv2{display:flex;flex-direction:column;align-items:flex-end;font-weight:800;color:var(--title);font-size:14px}
+.rv2 small{font-size:11px;color:var(--caption);font-weight:600}
 .insight{grid-column:1/-1;margin:0;color:#C9CED6;font-size:14px;display:flex;gap:8px;align-items:flex-start}
 .insight .ic{color:var(--primary);width:20px;height:20px;margin-top:1px}
 
@@ -184,6 +216,10 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
  .sh{margin:26px 0 12px}
  .sh h2{font-size:18px}
  .tools{gap:8px}
+ .forms{grid-template-columns:1fr 1fr;gap:10px}
+ .fw{min-height:150px;padding:14px;border-radius:22px}
+ .fdl{padding:0 18px 28px}
+ .fw:last-child:nth-child(even){grid-column:span 2;min-height:120px}
  .sr{flex-basis:100%;height:46px}
  .sel{flex:1;height:42px;padding-left:10px}
  .sel select{flex:1;min-width:0}
@@ -222,6 +258,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
  .dl h2{font-size:20px;padding-right:0}
  .nums{grid-template-columns:repeat(2,1fr)}
 }
+.pub .idea{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -239,21 +276,23 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
    <h1 id="h1">요즘 뜨는<br><em>릴스 훅</em> 모아보기</h1>
    <p class="asof" id="asof">불러오는 중…</p>
    <div class="seg" id="period" role="group" aria-label="기간">
-    <button data-p="all" class="on" type="button">전체</button>
-    <button data-p="recent" type="button">2026년</button>
-    <button data-p="own" type="button">우리 계정</button>
+    <button data-p="kr" class="on" type="button">국내</button>
     <button data-p="global" type="button">해외</button>
    </div>
   </div>
   <div class="glass stat">
-   <div class="lb"><svg class="ic s"><use href="#i-list"/></svg>훅 유형별 분석 수</div>
-   <div class="big" id="bigN">–<small>개 분석</small></div>
+   <div class="lb"><svg class="ic s"><use href="#i-list"/></svg><span id="barT">분석한 릴스의 훅 유형</span></div>
+   <div class="big" id="bigN">–<small>개 모음</small></div>
+   <p class="sub" id="bigS"></p>
    <div class="bars" id="bars"></div>
   </div>
   <button class="best" id="best" type="button"></button>
   <div class="mini" id="mini" style="grid-column:1/-1"></div>
   <p class="insight"><svg class="ic"><use href="#i-info"/></svg><span id="insight"></span></p>
  </section>
+
+ <div class="sh" id="formTop"><h2 id="formH">편집 폼</h2><small>눌러서 예시와 적용법 보기</small></div>
+ <div class="forms" id="forms"></div>
 
  <div class="sh"><h2>컬렉션</h2><small id="colHint">눌러서 골라 보기</small></div>
  <div class="cols" id="cols"></div>
@@ -292,7 +331,7 @@ const COLS={'세션별공감':'c0','합주실':'c1','밈':'c2','공연·무대':
 const HOOKS=['파트별나열형','밈템플릿형','상황제목형','질문·밸런스형','퀴즈형','기타'];
 const SHORT={'파트별나열형':'파트나열','밈템플릿형':'밈','상황제목형':'상황','질문·밸런스형':'질문','퀴즈형':'퀴즈','기타':'기타'};
 const SRC={own:['우리 계정','own','B'],global:['해외','gl',null],hashtag:['해시태그','',null]};
-let OWNI='',D=[],st={p:'all',col:null,tab:'all',q:'',hook:'',fmt:'',sort:'views'},marks=new Set();
+let OWNI='',D=[],st={p:'kr',col:null,tab:'all',q:'',hook:'',fmt:'',sort:'views'},marks=new Set();
 try{marks=new Set(JSON.parse(localStorage.getItem('hookMarks')||'[]'))}catch(e){}
 const save=()=>{try{localStorage.setItem('hookMarks',JSON.stringify([...marks]))}catch(e){}};
 const hookText=it=>it.hook?.hook_0_3s?.text_on_screen||it.caption||'캡션 없음';
@@ -301,7 +340,7 @@ const thumb=it=>it.thumb?`<img src="${esc(it.thumb)}" alt="" loading="lazy">`:`<
 const bg=it=>`var(--${COLS[(it.collections||[])[0]]||'c6'})`;
 const isGl=it=>it.source==='global';
 
-function base(){return D.filter(it=>st.p==='global'?isGl(it):!isGl(it)&&(st.p==='all'||(st.p==='recent'?it.recent:it.source==='own')))}
+function base(){return D.filter(it=>st.p==='global'?isGl(it):!isGl(it))}
 function list(){
  const q=st.q.trim().toLowerCase();
  let r=base().filter(it=>(!st.col||(it.collections||[]).includes(st.col))
@@ -313,17 +352,58 @@ function list(){
 }
 function renderHero(){
  const b=base(),h=b.filter(i=>i.hook);
- $('bigN').innerHTML=`${h.length}<small>개 분석 · 전체 ${b.length}개</small>`;
+ $('bigN').innerHTML=`${b.length}<small>개 모음</small>`;
+ $('bigS').textContent=`그중 ${h.length}개는 첫 3초까지 뜯어봤어요`;
+ $('barT').textContent=`분석한 ${h.length}개의 훅 유형`;
  const cnt=HOOKS.map(t=>[t,h.filter(i=>i.hook.hook_type===t).length]).filter(x=>x[1]);
  const mx=Math.max(1,...cnt.map(x=>x[1]));
  $('bars').innerHTML=cnt.length?cnt.map(([t,n])=>`<div class="${n===mx?'top':''}" title="${esc(t)} ${n}개"><i style="height:${Math.round(n/mx*100)}%"></i><span>${esc(SHORT[t]||t)} ${n}</span></div>`).join(''):'<span style="color:var(--heroSub);font-size:13px">이 기간엔 분석된 훅이 아직 없습니다</span>';
  const a=[...h].sort((x,y)=>(y.views||0)-(x.views||0))[0];
- const lbl={all:'전체 최고 반응 훅',recent:'2026년 최고 반응 훅',own:'우리 계정 최고 반응 훅',global:'해외 최고 반응 훅'}[st.p];
+ const lbl={kr:'국내 최고 반응 훅',global:'해외 최고 반응 훅'}[st.p];
  if(a){$('best').hidden=false;$('best').dataset.code=a.code;$('best').innerHTML=`${a.thumb?`<img src="${esc(a.thumb)}" alt="">`:'<div class="ph"></div>'}<div class="tx"><span class="k">${ic('heart-fill','ic s')}${lbl}</span><q>${esc(hookText(a))}</q><span class="m">${esc(a.owner)} · 재생 ${num(a.views)}</span></div><span class="pill">자세히</span>`}else $('best').hidden=true;
  if(st.p==='global'){const g=[...h].sort((x,y)=>(y.views||0)-(x.views||0)).slice(0,6),s=g.filter(i=>i.hook.duration_sec&&i.hook.duration_sec<=12).length;$('insight').textContent=`해외 상위 릴스 ${g.length}개 중 ${s}개가 12초 이하입니다. 자막 한 줄로 상황을 던지고 바로 보여 주는 짧은 형식이 많습니다.`}else $('insight').textContent=OWNI;
  const vs=b.filter(i=>i.views),avg=vs.length?vs.reduce((s,i)=>s+i.views,0)/vs.length:null;
  const cm=b.reduce((s,i)=>s+(i.comments||0),0);
  $('mini').innerHTML=`<div class="glass"><b>${num(avg&&Math.round(avg))}</b><small>릴스 평균 재생</small></div><div class="glass"><b>${num(cm)}</b><small>모은 댓글 수</small></div>`;
+}
+const FORM={
+ '파트별나열형':{n:'파트별 나열',ic:'list',bg:'c0',d:'한 상황을 두고 파트(또는 사람)마다 다른 반응을 차례로 보여 줘요. 마지막 한 명에서 반전.',how:'"합주 10분 전" 같은 상황 하나에 고양이(기타), 카피바라(베이스), 판다(드럼), 펭귄(보컬), 해파리(신스)가 한 컷씩. 마지막은 판다만 다른 반응으로 끝내요.'},
+ '상황제목형':{n:'상황 제목',ic:'document',bg:'c1',d:'"~할 때" 자막 한 줄로 상황을 먼저 던지고, 바로 그 장면을 보여 줘요. 공감 하나로 끝나는 짧은 형식.',how:'"펭귄이 한 키 올리자고 할 때" 자막을 띄우고, 나머지 넷의 표정만 2~3초씩 이어 붙여요.'},
+ '밈템플릿형':{n:'밈 템플릿',ic:'refresh',bg:'c2',d:'유행하는 소리나 밈 구조를 그대로 빌리고, 내용만 우리 상황으로 바꿔요. 소리만 들어도 아는 사람이 많아 초반 이탈이 적어요.',how:'지금 뜨는 오디오를 고르고, 박자에 맞춰 캐릭터 컷을 바꿔요. 자막은 밴드 상황으로만 교체.'},
+ '질문·밸런스형':{n:'질문·밸런스',ic:'comment',bg:'c3',d:'"너라면?" 식으로 질문을 던져 댓글을 받아요. 조회수보다 댓글 수가 크게 나오는 형식.',how:'"합주 지각 vs 장비 고장, 더 싫은 건?" 두 컷을 보여 주고 마지막에 댓글로 답하게 해요.'},
+ '퀴즈형':{n:'퀴즈',ic:'info',bg:'c4',d:'정답을 맞혀 보게 해서 끝까지 보게 만들어요.',how:'소리만 들려주고 "이 소리 낸 악기는?" 정답은 마지막 컷에서.'},
+ '기타':{n:'기타',ic:'more',bg:'c6',d:'위 유형에 딱 맞지 않는 형식이에요.',how:'예시를 보고 쓸 만한 장치만 골라 써요.'}
+};
+let FG={};
+function renderForms(){
+ const h=base().filter(i=>i.hook);FG={};
+ h.forEach(i=>{(FG[i.hook.hook_type]=FG[i.hook.hook_type]||[]).push(i)});
+ const ks=Object.keys(FG).map(k=>{const a=FG[k].sort((x,y)=>(y.views||0)-(x.views||0));const v=a.filter(i=>i.views);return{k,a,avg:v.length?v.reduce((s,i)=>s+i.views,0)/v.length:0}}).sort((x,y)=>y.avg-x.avg);
+ $('formH').textContent=(st.p==='global'?'해외':'국내')+` 편집 폼 ${ks.length}개`;
+ $('forms').innerHTML=ks.length?ks.map(({k,a,avg},i)=>{const f=FORM[k]||FORM['기타'];const th=a.filter(x=>x.thumb).slice(0,3);
+  return `<button class="fw${i===0?' w2':''}" data-f="${esc(k)}" type="button" style="background:var(--${f.bg})">
+   <span class="fh"><span class="fi">${ic(f.ic,'ic s')}</span>${i===0?'<span class="rk">가장 잘 됨</span>':`<span class="rk2">${i+1}</span>`}</span>
+   <b class="fn">${esc(f.n)}</b>
+   ${i===0?`<span class="fd">${esc(f.d)}</span>`:''}
+   <span class="fs"><strong>${num(Math.round(avg))}</strong> 평균 재생</span>
+   <span class="ff"><span class="st">${th.map(x=>`<img src="${esc(x.thumb)}" alt="">`).join('')}</span>예시 ${a.length}개</span>
+  </button>`}).join(''):'<p class="empty">아직 분석한 릴스가 없어요.</p>';
+}
+function fdetail(k){
+ const a=FG[k]||[],f=FORM[k]||FORM['기타'],top=a[0];
+ $('dbody').innerHTML=`<div class="fdl">
+  <span class="fi big" style="background:var(--${f.bg})">${ic(f.ic)}</span>
+  <h2>${esc(f.n)}</h2>
+  <p class="lead">${esc(f.d)}</p>
+  ${top?.hook?.why_it_worked?`<div class="sec"><h3>왜 먹히나 (1위 예시 기준)</h3><p>${esc(top.hook.why_it_worked)}</p></div>`:''}
+  <div class="idea sec"><h3>밴드쟁이로 바꾸면</h3><p>${esc(top?.hook?.band_remix_idea||f.how)}</p></div>
+  <div class="sec"><h3>예시 ${a.length}개 · 누르면 인스타로 이동</h3>
+   <div class="fx">${a.map(it=>`<a class="fr" href="${esc(it.url)}" target="_blank" rel="noopener">
+    <span class="th" style="background:${bg(it)}">${thumb(it)}</span>
+    <span class="tx"><b>${esc(hookText(it))}</b><small>${esc(it.owner)} · ${esc(it.date)}</small></span>
+    <span class="rv2">${num(it.views??it.likes)}<small>${it.views?'재생':'좋아요'}</small></span></a>`).join('')}</div></div>
+ </div>`;
+ $('dlg').showModal();$('dlg').scrollTop=0;
 }
 function renderCols(){
  const b=base();
@@ -356,7 +436,7 @@ function card(it){
  </article>`;
 }
 function render(){
- renderHero();renderCols();renderTabs();
+ renderHero();renderForms();renderCols();renderTabs();
  const r=list();
  $('cnt').textContent=`${r.length}개 표시`;
  $('grid').innerHTML=r.length?r.map(card).join(''):`<p class="empty">조건에 맞는 게시물이 없습니다. 필터를 줄여 보세요.</p>`;
@@ -393,6 +473,7 @@ function bind(){
  $('fSort').onchange=e=>{st.sort=e.target.value;render()};
  $('grid').onclick=e=>{if(e.target.closest('.ig'))return;const d=e.target.closest('.ht');if(d){e.stopPropagation();detail(d.dataset.d);return}const m=e.target.closest('.mk');if(m){e.stopPropagation();const c=m.dataset.m;marks.has(c)?marks.delete(c):marks.add(c);save();render();return}const c=e.target.closest('.it');if(c)detail(c.dataset.code)};
  $('grid').onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('it'))detail(e.target.dataset.code)};
+ $('forms').onclick=e=>{const b=e.target.closest('.fw');if(b)fdetail(b.dataset.f)};
  $('best').onclick=()=>$('best').dataset.code&&detail($('best').dataset.code);
  $('close').onclick=()=>$('dlg').close();
  $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
@@ -406,13 +487,14 @@ function bind(){
 fetch('data.json').then(r=>r.json()).then(j=>{
  D=j.items;
  const gl=D.filter(isGl).length;
- $('asof').textContent=`${j.collected_at} 수집 · 게시물 ${D.length}개${gl?` (해외 ${gl}개)`:''} · 훅 분석 ${D.filter(i=>i.hook).length}개`;
+ $('asof').textContent=`${j.collected_at} 수집 · 국내 ${D.length-gl}개 · 해외 ${gl}개`;
  $('fHook').innerHTML='<option value="">훅 유형 전체</option>'+HOOKS.filter(h=>D.some(i=>i.hook?.hook_type===h)).map(h=>`<option>${h}</option>`).join('');
  $('fFmt').innerHTML='<option value="">형식 전체</option>'+[...new Set(D.map(i=>i.format).filter(Boolean))].map(f=>`<option>${esc(f)}</option>`).join('');
  const own=D.filter(i=>i.source==='own'&&i.hook).sort((x,y)=>(y.views||0)-(x.views||0)).slice(0,6);
  const n=own.filter(i=>i.hook.hook_type==='파트별나열형').length;
  OWNI=`우리 계정 반응 상위 ${own.length}개 중 ${n}개가 파트별 나열형입니다. 한 상황에서 파트마다 다르게 고생하고, 마지막에 반전으로 끝납니다.`;
  $('foot').textContent='출처: 인스타그램 공개 게시물(읽기 전용 수집). 재생·좋아요는 수집 시점 값이고, 컬렉션 태그는 캡션 기준이라 일부 추정이 섞여 있습니다.';
+ try{if(new URLSearchParams(location.search).get('p')==='global'){st.p='global';[...$('period').children].forEach(x=>x.classList.toggle('on',x.dataset.p==='global'))}}catch(e){}
  bind();render();
 }).catch(()=>{$('grid').innerHTML='<p class="empty">데이터를 불러오지 못했습니다.</p>'});
 }
