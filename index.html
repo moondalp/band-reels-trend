@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121417">
+<title>릴스 훅 라이브러리</title>
+<meta name="claude:search" content="밴드·음악 공감 릴스의 첫 3초 훅과 반응 수치를 모아 둔 라이브러리 화면입니다. BANDER 디자인 시스템(노란 primary, Pretendard, 라인 아이콘)을 따르고, 휴대폰에서는 어두운 상단 통계 카드, 가로로 넘기는 컬렉션 카드, 목록형 행과 하단 탭 바로 보입니다. 컴퓨터에서는 썸네일 카드 그리드로 보입니다. 카드를 누르면 훅 구성, 흐름, 잘된 이유, 밴드 캐릭터로 바꾼 아이디어를 봅니다. 기간은 전체, 2026년, 우리 계정, 해외로 나눕니다.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;
+--primary:light-dark(#FFD429,#F5CD48);--onPrimary:#000;--secondary:light-dark(#E07B00,#FFA20C);--link:light-dark(#2C80FF,#4D94FF);
+--text:light-dark(#000,#E4E7EC);--title:light-dark(#000,#F5F6F8);--textSub:light-dark(#6D7A87,#9AA4B0);--textStrong:light-dark(#4C545B,#C9CED6);--caption:#7D8590;
+--bg:light-dark(#FFFFFF,#121417);--container:light-dark(#F6F8FA,#23272E);--base:light-dark(#FFFFFF,#1C1F24);
+--border:light-dark(#F0F2F5,#2A2E35);--borderStrong:light-dark(#E5EAF0,#353A42);
+--primaryLight:light-dark(#FFEA91,#474334);--primaryBg:light-dark(#FFFBEE,#2E2A1C);--secondaryBg:light-dark(#FFF6E7,#33260F);
+--successBg:light-dark(#E2EDFF,#17263D);--errorBg:light-dark(#FFE7E7,#3A1F22);--warning:light-dark(#F25C05,#FF6A1F);--error:light-dark(#FF4D51,#FF5A5C);
+--navActive:light-dark(#333D4B,#F0F2F5);--navInactive:light-dark(#B9BFCA,#6B727D);--inactive:light-dark(#CDD3E0,#454B54);
+--negBase:light-dark(#000,#3D434D);
+/* 상단 배너는 두 모드 모두 어두운 판(m05) */
+--hero:#121417;--heroCard:rgba(255,255,255,.07);--heroLine:rgba(255,255,255,.1);--heroSub:#9AA4B0;
+/* 컬렉션 파스텔 = BANDER bg 토큰 */
+--c0:var(--primaryLight);--c1:var(--successBg);--c2:var(--secondaryBg);--c3:var(--errorBg);--c4:var(--primaryBg);--c5:light-dark(#E3F6EC,#17322A);--c6:var(--container);
+--r:20px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+img{display:block}
+.ic{width:24px;height:24px;flex:none;fill:none;color:currentColor}
+.ic.s{width:20px;height:20px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+/* 헤더 */
+.top{display:flex;align-items:center;gap:10px;padding:14px 0}
+.logo{color:var(--title);display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo svg{height:20px;width:auto}
+.logo span{font-size:13px;color:var(--textSub);font-weight:500;padding-left:10px;border-left:1px solid var(--borderStrong)}
+.cb{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--base);display:grid;place-items:center;color:var(--text)}
+.cb:hover{background:var(--container)}
+
+/* 히어로 (m05 상단) */
+.hero{background:radial-gradient(120% 90% at 100% 0%,#3a3320 0%,rgba(58,51,32,0) 55%),radial-gradient(90% 80% at 0% 100%,#22262e 0%,rgba(34,38,46,0) 60%),var(--hero);color:#F5F6F8;border-radius:28px;padding:28px;display:grid;grid-template-columns:1.1fr 1fr;gap:20px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(30px,4.4vw,46px);line-height:1.12;margin:0 0 8px;font-weight:800;letter-spacing:-.035em}
+.hero h1 em{font-style:normal;color:var(--primary)}
+.hero .asof{color:var(--heroSub);font-size:13px;margin:0}
+.seg{display:inline-flex;gap:4px;padding:4px;background:var(--heroCard);border:1px solid var(--heroLine);border-radius:999px;margin-top:22px;flex-wrap:wrap}
+.seg button{border:0;background:none;color:#C9CED6;padding:8px 16px;border-radius:999px;font-weight:600;font-size:14px}
+.seg button.on{background:var(--primary);color:var(--onPrimary)}
+.glass{background:var(--heroCard);border:1px solid var(--heroLine);border-radius:var(--r);padding:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.stat{display:flex;flex-direction:column;gap:14px}
+.stat .lb{display:flex;align-items:center;gap:6px;color:var(--heroSub);font-size:13px;font-weight:500}
+.stat .big{font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.stat .big small{font-size:15px;font-weight:600;color:var(--heroSub);margin-left:6px;letter-spacing:0}
+.bars{display:flex;align-items:flex-end;gap:8px;height:84px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bars i{display:block;width:100%;border-radius:8px;background:rgba(255,255,255,.16);min-height:6px}
+.bars div.top i{background:var(--primary)}
+.bars span{font-size:11px;color:var(--heroSub);white-space:nowrap}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini .glass{padding:14px}
+.mini b{display:block;font-size:22px;font-weight:800;letter-spacing:-.03em}
+.mini small{color:var(--heroSub);font-size:12px}
+.best{grid-column:1/-1;display:flex;align-items:center;gap:14px;background:#fff;color:#000;border-radius:var(--r);padding:12px 12px 12px 12px;border:0;text-align:left;width:100%}
+.best img,.best .ph{width:52px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:#F6F8FA}
+.best .tx{flex:1}
+.best .k{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#E07B00}
+.best q{display:block;font-weight:700;font-size:15px;line-height:1.35;quotes:none;margin:2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.best .m{font-size:12px;color:#6D7A87}
+.pill{display:inline-flex;align-items:center;gap:4px;background:#000;color:#fff;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700;flex:none;white-space:nowrap}
+.insight{grid-column:1/-1;margin:0;color:#C9CED6;font-size:14px;display:flex;gap:8px;align-items:flex-start}
+.insight .ic{color:var(--primary);width:20px;height:20px;margin-top:1px}
+
+/* 섹션 머리 */
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin:32px 0 14px}
+.sh h2{font-size:20px;font-weight:800;margin:0;color:var(--title);letter-spacing:-.03em}
+.sh small{color:var(--textSub);font-size:13px}
+
+/* 컬렉션 (m05 'To do this week' 이미지 카드) */
+.cols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.col{position:relative;border:0;padding:0;border-radius:var(--r);overflow:hidden;aspect-ratio:3/4;background:var(--c6);text-align:left;color:#fff;isolation:isolate;outline:2px solid transparent;outline-offset:2px;transition:transform .15s}
+.col:hover{transform:translateY(-2px)}
+.col.on{outline-color:var(--primary)}
+.col img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.col::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.88) 100%)}
+.col .bd{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.92);color:#000;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700}
+.col .ft{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+.col b{text-shadow:0 1px 6px rgba(0,0,0,.5);font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.col .go{align-self:flex-start;background:#fff;color:#000;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700}
+.col.on .go{background:var(--primary)}
+
+/* 툴바 */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sr{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:var(--container);border:1px solid transparent;border-radius:14px;padding:0 14px;height:48px;color:var(--textSub)}
+.sr:focus-within{border-color:var(--primary);background:var(--base)}
+.sr input{flex:1;border:0;background:none;outline:0;height:100%;color:var(--text);font-size:15px}
+.sr input::placeholder{color:var(--caption)}
+.sel{display:flex;align-items:center;gap:6px;background:var(--container);border-radius:14px;padding:0 6px 0 12px;height:48px;color:var(--textSub);font-size:13px}
+.sel select{border:0;background:none;color:var(--text);font-weight:600;height:100%;padding:0 6px;outline:0;font-size:14px}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--container);border-radius:14px;margin-top:14px;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:none;padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px;color:var(--textSub);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.tabs button span{font-size:12px;color:var(--caption);font-weight:600}
+.tabs button.on{background:var(--base);color:var(--title);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tabs button.on span{color:var(--secondary)}
+.cnt{color:var(--textSub);font-size:13px;margin:14px 0 0}
+
+/* 카드 그리드 (데스크톱) */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:14px}
+.it{background:var(--base);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.it:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.08)}
+.th{position:relative;aspect-ratio:4/5;background:var(--c6);overflow:hidden}
+.th img{width:100%;height:100%;object-fit:cover}
+.th .cap{padding:16px;font-size:14px;font-weight:600;color:var(--textStrong);display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.tag{position:absolute;display:inline-flex;align-items:center;gap:3px;border-radius:999px;font-size:12px;font-weight:700;padding:4px 9px 4px 6px}
+.tag .ic{width:16px;height:16px}
+.tl{top:10px;left:10px;background:var(--primary);color:var(--onPrimary)}
+.tl.post{background:rgba(0,0,0,.62);color:#fff}
+.tr{top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;padding:4px 9px}
+.bd2{display:flex;flex-direction:column;gap:8px;padding:14px;flex:1}
+.meta{display:flex;align-items:center;gap:8px;font-size:13px}
+.av{width:24px;height:24px;border-radius:50%;background:var(--container);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--textStrong);flex:none}
+.av.own{background:var(--primary);color:#000}
+.av.gl{background:var(--successBg);color:var(--link)}
+.meta b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.src{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--container);color:var(--textSub);white-space:nowrap}
+.src.own{background:var(--primaryLight);color:light-dark(#000,#F5CD48)}
+.src.gl{background:var(--successBg);color:var(--link)}
+.hk{font-weight:700;font-size:15px;line-height:1.4;color:var(--title);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ft{display:flex;align-items:center;gap:8px;margin-top:auto;font-size:12px;color:var(--caption)}
+.ht{font-size:12px;font-weight:700;background:var(--secondaryBg);color:var(--secondary);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.ft small{margin-left:auto}
+.mk{border:0;background:none;padding:4px;margin:-4px;color:var(--navInactive);display:grid}
+.mk.on{color:var(--secondary)}
+.rv{display:none}
+.ig{display:none}
+button.ht{border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:700}
+.ht em{display:none;font-style:normal}
+.empty{grid-column:1/-1;text-align:center;color:var(--textSub);padding:60px 0}
+footer{color:var(--caption);font-size:12px;padding:40px 0 60px}
+
+/* 상세 */
+dialog{border:0;padding:0;border-radius:28px;background:var(--base);color:var(--text);width:min(940px,calc(100% - 32px));max-height:calc(100dvh - 48px)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dh{position:sticky;top:0;display:flex;justify-content:flex-end;padding:12px 12px 0;z-index:2;pointer-events:none}
+.dh .cb{pointer-events:auto}
+.dl{display:grid;grid-template-columns:300px 1fr;gap:28px;padding:0 28px 28px;margin-top:-44px}
+.dl .th{border-radius:var(--r)}
+.dl h2{font-size:24px;line-height:1.3;margin:10px 0;color:var(--title);letter-spacing:-.03em;padding-right:40px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.nums div{background:var(--container);border-radius:14px;padding:12px}
+.nums b{display:block;font-size:18px;font-weight:800}
+.nums small{color:var(--textSub);font-size:12px}
+.sec{margin-top:18px}
+.sec h3{font-size:13px;color:var(--textSub);margin:0 0 6px;font-weight:700}
+.sec p{margin:0;color:var(--textStrong)}
+.h3s{display:grid;gap:6px}
+.h3s div{background:var(--container);border-radius:12px;padding:10px 12px;color:var(--textStrong);font-size:14px}
+.h3s span{display:inline-block;min-width:36px;font-weight:700;color:var(--title)}
+.idea{background:var(--primaryBg);border:1px solid var(--primaryLight);border-radius:16px;padding:16px}
+.idea h3{color:light-dark(#8a6a00,#F5CD48)}
+.go2{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:22px;background:var(--primary);color:#000;text-decoration:none;font-weight:700;border-radius:14px;height:52px}
+.note{color:var(--caption);font-size:12px;margin-top:10px}
+
+/* 하단 탭 바 (모바일 전용) */
+.nav{display:none}
+
+@media (max-width:1080px){.cols{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:168px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;padding-bottom:4px;scrollbar-width:none;margin:0 -20px;padding-inline:20px}.cols::-webkit-scrollbar{display:none}.col{scroll-snap-align:start}}
+
+@media (max-width:760px){
+ body{padding-bottom:calc(96px + env(safe-area-inset-bottom));background:var(--bg)}
+ .wrap{padding:0 16px}
+ .top{padding:10px 0}
+ .logo span{display:none}
+ .hero{grid-template-columns:1fr;padding:22px 18px 18px;border-radius:26px;gap:12px}
+ .seg{margin-top:16px;display:flex;flex-wrap:nowrap}
+ .seg button{flex:1;padding:8px 4px;font-size:13px}
+ .stat .big{font-size:38px}
+ .cols{margin:0 -16px;padding-inline:16px;scroll-padding-inline:16px;grid-auto-columns:150px}
+ .sh{margin:26px 0 12px}
+ .sh h2{font-size:18px}
+ .tools{gap:8px}
+ .sr{flex-basis:100%;height:46px}
+ .sel{flex:1;height:42px;padding-left:10px}
+ .sel select{flex:1;min-width:0}
+ .sel>span{display:none}
+ .tabs{width:100%}
+ .tabs button{flex:1;justify-content:center;padding:8px 6px}
+ /* 목록형 행 */
+ .grid{grid-template-columns:1fr;gap:0;margin-top:6px}
+ .it{flex-direction:row;align-items:center;gap:12px;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:12px 0;background:none}
+ .it:hover{transform:none;box-shadow:none}
+ .it .th{width:64px;flex:none;border-radius:14px;aspect-ratio:4/5}
+ .it .th .cap{font-size:9px;padding:6px;-webkit-line-clamp:5}
+ .it .tag{display:none}
+ .bd2{padding:0;gap:3px}
+ .it .meta{order:2;font-size:12px;color:var(--textSub);gap:6px}
+ .it .meta .av{display:none}
+ .it .meta b{font-weight:500;flex:0 1 auto}
+ .it .hk{order:1;font-size:15px;-webkit-line-clamp:2}
+ .it .ft{order:3;margin-top:2px}
+ .it .ft small{margin-left:0}
+ .rv{display:flex;flex-direction:column;align-items:flex-end;flex:none;gap:2px;font-size:15px;font-weight:800;color:var(--title)}
+ .rv small{font-size:11px;font-weight:600;color:var(--caption)}
+ .it .mk{margin:-4px 0 -4px auto}
+ .it{position:relative}
+ .ig{display:block;position:absolute;inset:0;z-index:1}
+ .it .mk,.it .ht{position:relative;z-index:2}
+ .ht em{display:inline}
+ .nav{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;background:rgba(28,31,36,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:999px;padding:8px;justify-content:space-between;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+ .nav button{border:0;background:none;color:#6B727D;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;position:relative}
+ .nav button.on{background:var(--primary);color:#000}
+ .nav button i{position:absolute;top:8px;right:10px;min-width:16px;height:16px;border-radius:8px;background:var(--error);color:#fff;font:700 10px/16px inherit;font-style:normal;padding:0 4px;display:none}
+ .nav button i.y{display:block}
+ dialog{width:100%;max-width:100%;max-height:92dvh;margin:auto 0 0;border-radius:26px 26px 0 0}
+ .dl{grid-template-columns:1fr;padding:0 18px 28px;gap:16px}
+ .dl>div:first-child .th{max-width:220px;margin:0 auto}
+ .dl h2{font-size:20px;padding-right:0}
+ .nums{grid-template-columns:repeat(2,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-close" viewBox="0 0 24 24" fill="none"><g transform="translate(-24.0 -24.0)"><g><path d="M30.0713 42.0224L42.0713 30.1418M30.0713 30.2609L42.0709 42.1418" stroke-width="1.6" stroke-linecap="round" stroke="currentColor"/></g></g></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none"><g transform="translate(-72.0 -24.0)"><g><path d="M82.9276 28.0002C84.3121 28.0002 85.6654 28.4108 86.8166 29.18C87.9677 29.9491 88.8649 31.0424 89.3947 32.3215C89.9245 33.6005 90.0631 35.008 89.793 36.3659C89.5229 37.7237 88.8563 38.9711 87.8773 39.95C86.8983 40.9289 85.651 41.5956 84.2932 41.8658C82.9354 42.1358 81.5279 41.9973 80.2489 41.4674C78.9698 40.9376 77.8766 40.0404 77.1074 38.8892C76.3383 37.7381 75.9277 36.3848 75.9277 35.0002C75.9277 34.081 76.1088 33.1707 76.4606 32.3215C76.8123 31.4722 77.328 30.7005 77.978 30.0505C79.2907 28.7377 81.0711 28.0002 82.9276 28.0002Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M88 40L92 44" stroke-width="1.8" stroke-miterlimit="10" stroke-linecap="round" stroke="currentColor"/></g></g></symbol><symbol id="i-bell" viewBox="0 0 24 24" fill="none"><g transform="translate(-120.0 -24.0)"><g><path d="M137.87 41.7995V35.1587C137.87 31.6469 135.184 28.8 131.87 28.8C128.556 28.8 125.87 31.6469 125.87 35.1587V41.7995H137.87Z" stroke-width="1.6" stroke="currentColor"/><path d="M132 28.1999V26.8" stroke-width="1.6" stroke-linecap="round" stroke="currentColor"/><path d="M124 41.8H140" stroke-width="1.6" stroke-linecap="round" stroke="currentColor"/><path d="M129 41.8H135V42.0287C135 43.5593 133.657 44.8 132 44.8C130.343 44.8 129 43.5593 129 42.0287V41.8Z" stroke-width="1.6" stroke="currentColor"/><circle cx="138" cy="30.5549" r="3.5" fill="#FF4D51" stroke="white"/></g></g></symbol><symbol id="i-more" viewBox="0 0 24 24" fill="none"><g transform="translate(-312.0 -24.0)"><g><path d="M324.051 28.55C324.879 28.55 325.551 29.2217 325.551 30.05C325.551 30.8784 324.879 31.55 324.051 31.55C323.222 31.55 322.551 30.8784 322.551 30.05C322.551 29.2217 323.222 28.55 324.051 28.55Z" fill="currentColor"/><path d="M324.051 34.55C324.879 34.55 325.551 35.2217 325.551 36.05C325.551 36.8785 324.879 37.55 324.051 37.55C323.222 37.55 322.551 36.8785 322.551 36.05C322.551 35.2217 323.222 34.55 324.051 34.55Z" fill="currentColor"/><path d="M324.051 40.55C324.879 40.55 325.551 41.2217 325.551 42.05C325.551 42.8785 324.879 43.55 324.051 43.55C323.222 43.55 322.551 42.8785 322.551 42.05C322.551 41.2217 323.222 40.55 324.051 40.55Z" fill="currentColor"/></g></g></symbol><symbol id="i-menu" viewBox="0 0 24 24" fill="none"><g transform="translate(-360.0 -24.0)"><g><path d="M363.75 30H379.75" stroke-width="1.6" stroke-linecap="round" stroke="currentColor"/><path d="M363.75 36H379.75" stroke-width="1.6" stroke-linecap="round" stroke="currentColor"/><path d="M363.75 42H379.75" stroke-width="1.6" stroke-linecap="round" stroke="currentColor"/></g></g></symbol><symbol id="i-share" viewBox="0 0 24 24" fill="none"><g transform="translate(-408.0 -24.0)"><g><path d="M424.785 32.3363L420.363 28L415.942 32.3363M420.363 28V37.5253M412.863 38.0756V40.8594C412.863 42.5939 414.269 44 416.004 44H420.363H424.723C426.457 44 427.863 42.5939 427.863 40.8594V38.0756" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></g></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none"><g transform="translate(-648.0 -24.0)"><g><path d="M666.691 40.0938H668.691" stroke-width="1.6" stroke-linecap="round" stroke="currentColor"/><path d="M651 40.0942H660" stroke-width="1.6" stroke-linecap="round" stroke="currentColor"/><path d="M666 40C666 41.6569 664.657 43 663 43C661.343 43 660 41.6569 660 40C660 38.3431 661.343 37 663 37C664.657 37 666 38.3431 666 40Z" stroke-width="1.6" stroke="currentColor"/><path d="M660 32H669" stroke-width="1.6" stroke-linecap="round" stroke="currentColor"/><path d="M651 32H653" stroke-width="1.6" stroke-linecap="round" stroke="currentColor"/><path d="M660 32C660 33.6568 658.657 35 657 35C655.343 35 654 33.6568 654 32C654 30.3432 655.343 29 657 29C658.657 29 660 30.3432 660 32Z" stroke-width="1.6" stroke="currentColor"/></g></g></symbol><symbol id="i-heart" viewBox="0 0 24 24" fill="none"><g transform="translate(-696.0 -24.0)"><g><path d="M714.806 31.2152C714.428 30.83 713.98 30.5244 713.486 30.3159C712.993 30.1073 712.464 30 711.929 30C711.395 30 710.866 30.1073 710.372 30.3159C709.879 30.5244 709.43 30.83 709.053 31.2152L707.999 32.2878L706.946 31.2152C706.183 30.4383 705.148 30.0018 704.069 30.0018C702.99 30.0018 701.955 30.4383 701.192 31.2152C700.429 31.9922 700 33.046 700 34.1448C700 35.2436 700.429 36.2974 701.192 37.0744L702.245 38.1469L708.004 44L713.757 38.1424L714.81 37.0698C715.188 36.6852 715.487 36.2287 715.691 35.7262C715.895 35.2239 716.001 34.6853 716 34.1416C715.999 33.5978 715.894 33.0595 715.689 32.5574C715.484 32.0552 715.184 31.5992 714.806 31.2152Z" stroke-width="1.6" stroke-linejoin="round" stroke="currentColor"/></g></g></symbol><symbol id="i-comment" viewBox="0 0 24 24" fill="none"><g transform="translate(-744.0 -24.0)"><g><path d="M763.5 35.5625C763.5 31.8125 760.688 29 756 29C751.312 29 748.5 31.8125 748.5 35.5625C748.5 39.3125 752.272 40.6379 754.125 41.1875V44C754.125 44 756.467 42.165 757.875 41.1875C759.82 40.7784 763.5 39.3125 763.5 35.5625Z" stroke-width="1.6" stroke-linejoin="round" stroke="currentColor"/></g></g></symbol><symbol id="i-bookmark" viewBox="0 0 24 24" fill="none"><g transform="translate(-792.0 -24.0)"><g><path d="M797.215 29.5653V43.2857C797.215 43.649 797.623 43.8653 797.934 43.675L802.871 40.6386C803.386 40.3184 804.043 40.3184 804.558 40.6386L809.496 43.675C809.806 43.8653 810.215 43.649 810.215 43.2857V29.5653C810.215 29.1068 809.833 28.7434 809.371 28.7434H798.058C797.588 28.7434 797.215 29.1154 797.215 29.5653Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></g></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none"><g transform="translate(-888.0 -24.0)"><g><path d="M894 36H906" stroke-width="1.6" stroke-linecap="round" stroke="currentColor"/><path d="M900 30V42" stroke-width="1.6" stroke-linecap="round" stroke="currentColor"/></g></g></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none"><g transform="translate(-936.0 -24.0)"><g><path d="M941 35.9252C941 35.9252 946.023 40.8281 946.278 40.766C946.532 40.704 955 32.7666 955 32.7666" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></g></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none"><g transform="translate(-1080.0 -24.0)"><g><path d="M1093.65 34L1090 30.3379L1094 27" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M1090.22 30.2386C1091.8 29.8194 1093.47 29.9555 1094.95 30.6239C1096.44 31.2922 1097.65 32.4514 1098.37 33.9039C1099.09 35.3563 1099.28 37.0122 1098.91 38.5894C1098.54 40.1666 1097.63 41.5674 1096.34 42.5533C1095.04 43.5392 1093.45 44.0492 1091.82 43.9963C1090.19 43.9433 1088.63 43.3308 1087.4 42.263C1086.17 41.1952 1085.36 39.7383 1085.09 38.1404" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></g></symbol><symbol id="i-sort" viewBox="0 0 24 24" fill="none"><g transform="translate(-1128.0 -24.0)"><g><path d="M1130.66 33L1134.69 29L1138.66 32.9475" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M1148.66 39L1144.64 43L1140.66 39.0525" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M1134.66 29.6287V42.6287" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M1144.66 42.6287V29.6287" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></g></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none"><g transform="translate(-1176.0 -24.0)"><g><path d="M1181 44H1195" stroke-width="1.6" stroke-linecap="round" stroke="currentColor"/><path d="M1183 35L1188 40L1193 35" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M1188 40V28" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></g></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none"><g transform="translate(-1224.0 -24.0)"><g><path d="M1245.25 36C1245.25 41.1086 1241.11 45.25 1236 45.25C1230.89 45.25 1226.75 41.1086 1226.75 36C1226.75 30.8914 1230.89 26.75 1236 26.75C1241.11 26.75 1245.25 30.8914 1245.25 36Z" stroke-width="1.6" stroke="currentColor"/><path d="M1236 39.7998C1236.66 39.7998 1237.2 40.3373 1237.2 41C1237.2 41.6627 1236.66 42.2002 1236 42.2002C1235.34 42.2002 1234.8 41.6627 1234.8 41C1234.8 40.3373 1235.34 39.7998 1236 39.7998Z" fill="currentColor"/><path d="M1236 31V37" stroke-width="1.6" stroke-linecap="round" stroke="currentColor"/></g></g></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none"><g transform="translate(-120.0 -72.0)"><g><path d="M124.469 77H127.531C127.79 77 128 77.2084 128 77.4656V80.5345C128 80.7916 127.79 81 127.531 81H124.469C124.21 81 124 80.7916 124 80.5345V77.4656C124 77.2084 124.21 77 124.469 77Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M124.469 87H127.531C127.79 87 128 87.2084 128 87.4655V90.5345C128 90.7916 127.79 91 127.531 91H124.469C124.21 91 124 90.7916 124 90.5345V87.4655C124 87.2084 124.21 87 124.469 87Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M132 79H140" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M132 89H140" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></g></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none"><g transform="translate(-456.0 -72.0)"><g><path d="M477 84C477 88.9706 472.971 93 468 93C463.029 93 459 88.9706 459 84C459 79.0294 463.029 75 468 75C472.971 75 477 79.0294 477 84Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M468 79.5V84.3462L471 86.5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></g></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none"><g transform="translate(-504.0 -72.0)"><g><path d="M519 79C519 80.6569 517.657 82 516 82C514.343 82 513 80.6569 513 79C513 77.3431 514.343 76 516 76C517.657 76 519 77.3431 519 79Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M509 91.8999C509 88.0382 512.13 84.8999 516 84.8999C519.87 84.8999 523 88.0382 523 91.8999" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></g></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none"><g transform="translate(-600.0 -72.0)"><g><path d="M604.056 83.4C605.857 79.9 608.647 78 611.888 78C615.128 78 617.919 79.9 619.719 83.4C619.944 83.8 619.944 84.2 619.719 84.6C617.919 88.1 615.128 90 611.888 90C608.647 90 605.857 88.1 604.056 84.6C603.831 84.2 603.831 83.8 604.056 83.4Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M615 84C615 85.657 613.657 87 612 87C610.343 87 609 85.657 609 84C609 82.343 610.343 81 612 81C613.657 81 615 82.343 615 84Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></g></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none"><g transform="translate(-696.0 -72.0)"><g><path d="M708.141 77.9191L709.697 76.3631C711.337 74.7231 713.997 74.7231 715.637 76.3631C717.277 78.0031 717.277 80.6631 715.637 82.3031L711.818 86.1211C710.831 87.1091 709.418 87.5411 708.047 87.2741C706.833 87.0384 706.101 86.5633 705.5 85.5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M707.859 90.081L706.303 91.637C704.663 93.277 702.003 93.277 700.363 91.637C698.723 89.997 698.723 87.337 700.363 85.697L704.182 81.879C705.169 80.891 706.582 80.459 707.953 80.726C709.186 80.9653 709.904 81.4103 710.5 82.5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></g></symbol><symbol id="i-camera" viewBox="0 0 24 24" fill="none"><g transform="translate(-744.0 -72.0)"><g><mask fill="white"><path d="M763.2 79H760.873L758.436 76.2604C758.268 76.0937 758.039 76 757.8 76H754.2C753.961 76 753.732 76.0937 753.564 76.2604L751.127 79H748.8C747.807 79 747 79.7973 747 80.7778V90.2222C747 91.2027 747.807 92 748.8 92H763.2C764.193 92 765 91.2027 765 90.2222V80.7778C765 79.7973 764.193 79 763.2 79Z"/></mask><path d="M763.2 79H760.873L758.436 76.2604C758.268 76.0937 758.039 76 757.8 76H754.2C753.961 76 753.732 76.0937 753.564 76.2604L751.127 79H748.8C747.807 79 747 79.7973 747 80.7778V90.2222C747 91.2027 747.807 92 748.8 92H763.2C764.193 92 765 91.2027 765 90.2222V80.7778C765 79.7973 764.193 79 763.2 79Z" stroke-width="3.2" stroke="currentColor" mask="url(#stroke0_125_1862)"/><mask fill="white"><path d="M756.001 89L755.798 88.9952C753.786 88.8893 752.112 87.2137 752.006 85.2021L752 85.0005C752 82.8324 753.832 81 756.001 81L756.202 81.0057C758.281 81.1151 760 82.9001 760 85.0005L759.995 85.2021C759.886 87.2806 758.101 88.9998 756.001 89Z"/></mask><path d="M756.001 89L755.798 88.9952C753.786 88.8893 752.112 87.2137 752.006 85.2021L752 85.0005C752 82.8324 753.832 81 756.001 81L756.202 81.0057C758.281 81.1151 760 82.9001 760 85.0005L759.995 85.2021C759.886 87.2806 758.101 88.9998 756.001 89Z" stroke-width="3.2" stroke="currentColor" mask="url(#stroke1_125_1862)"/></g></g></symbol><symbol id="i-calendar" viewBox="0 0 24 24" fill="none"><g transform="translate(-504.0 -24.0)"><g><path d="M510.016 28H522.265C523.301 28 524.141 28.8337 524.141 29.8622V42.1378C524.141 43.1663 523.301 44 522.265 44H510.016C508.98 44 508.141 43.1663 508.141 42.1378V29.8622C508.141 28.8337 508.98 28 510.016 28Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M513 26V28" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M519 26V28" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M508.141 34H524.141" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></g></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none"><g transform="translate(-216.0 -72.0)"><g><path d="M219 84H237" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M237 84C237 88.9706 232.971 93 228 93C223.029 93 219 88.9706 219 84C219 79.0294 223.029 75 228 75C232.971 75 237 79.0294 237 84Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M231 84C231 90 228 93 228 93C228 93 225 90 225 84C225 78 228 75 228 75C228 75 231 78 231 84Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></g></symbol><symbol id="i-document" viewBox="0 0 24 24" fill="none"><g transform="translate(-1272.0 -24.0)"><g><path d="M1292 39.5574V29.1974C1292 28.88 1291.87 28.5756 1291.64 28.351C1291.41 28.1265 1291.09 28.0003 1290.76 28H1277.24C1276.91 28.0005 1276.59 28.1269 1276.36 28.3513C1276.13 28.5758 1276 28.8801 1276 29.1974V43.8064C1276 44.1232 1276.13 44.4266 1276.36 44.6503C1276.59 44.874 1276.91 44.9997 1277.24 45H1286.38L1292 39.5574Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M1291 39H1287.13C1286.83 39 1286.54 39.1193 1286.33 39.3318C1286.12 39.5442 1286 39.8323 1286 40.1327V44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></g></symbol><symbol id="i-home-fill" viewBox="0 0 24 24" fill="none"><g transform="translate(-648.0 -24.0)"><g><path d="M659.254 28.5854C659.692 28.2419 660.308 28.2419 660.746 28.5854L667.537 33.9136C667.829 34.1428 668 34.4944 668 34.8657V42.7905C668 43.4583 667.459 43.9993 666.791 43.9995H662.154V41.2759C662.154 39.948 661.078 38.8716 659.75 38.8716C658.422 38.8716 657.346 39.948 657.346 41.2759V43.9995H653.209C652.541 43.9993 652 43.4583 652 42.7905V34.8657C652 34.4944 652.171 34.1428 652.463 33.9136L659.254 28.5854Z" fill="currentColor"/></g></g></symbol><symbol id="i-bookmark-fill" viewBox="0 0 24 24" fill="none"><g transform="translate(-552.0 -24.0)"><g><path d="M570.08 43.9057L564.326 40.2716C564.13 40.151 563.87 40.151 563.674 40.2716L557.92 43.9057C557.527 44.1554 557 43.8798 557 43.4234V29.5329C557 28.6889 557.715 28 558.59 28H569.41C570.285 28 571 28.6889 571 29.5329V43.4234C571 43.8798 570.473 44.1554 570.08 43.9057Z" fill="currentColor"/></g></g></symbol><symbol id="i-heart-fill" viewBox="0 0 24 24" fill="none"><g transform="translate(-456.0 -24.0)"><g><path d="M474.806 30.2152C474.428 29.83 473.98 29.5244 473.486 29.3159C472.993 29.1073 472.464 29 471.929 29C471.395 29 470.866 29.1073 470.372 29.3159C469.879 29.5244 469.43 29.83 469.053 30.2152L468 31.2878L466.946 30.2152C466.183 29.4383 465.148 29.0018 464.069 29.0018C462.99 29.0018 461.955 29.4383 461.192 30.2152C460.429 30.9922 460 32.046 460 33.1448C460 34.2436 460.429 35.2974 461.192 36.0744L462.245 37.147L468.004 43L473.757 37.1424L474.81 36.0698C475.188 35.6853 475.487 35.2287 475.691 34.7263C475.896 34.2238 476 33.6853 476 33.1416C476 32.5978 475.894 32.0595 475.689 31.5574C475.484 31.0552 475.184 30.5992 474.806 30.2152Z" fill="currentColor"/><path d="M472.048 28C472.698 28 473.342 28.1303 473.942 28.3844C474.543 28.6386 475.089 29.0112 475.548 29.4809C476.008 29.9487 476.372 30.5046 476.621 31.1165C476.87 31.7288 476.999 32.3855 477 33.0487C477 33.7119 476.873 34.3691 476.624 34.9819C476.376 35.5945 476.011 36.1509 475.552 36.6195L468.539 43.7742C468.244 44.0754 467.765 44.0751 467.47 43.7742L461.536 37.7319L460.45 36.6245C459.522 35.6775 459 34.3928 459 33.0527C459 31.7125 459.522 30.427 460.45 29.4799C461.379 28.533 462.637 28.002 463.949 28.002C465.261 28.002 466.52 28.5331 467.448 29.4799L467.999 30.041L468.55 29.4799C469.009 29.0106 469.554 28.6384 470.154 28.3844C470.755 28.1304 471.398 28.0001 472.048 28ZM460.514 33.0527C460.514 33.9809 460.876 34.8712 461.52 35.5281L462.604 36.6355L468.003 42.1316L474.481 35.5241L474.599 35.3993C474.863 35.1019 475.075 34.7601 475.226 34.3888C475.398 33.9643 475.486 33.509 475.485 33.0497C475.485 32.5904 475.395 32.1359 475.223 31.7116C475.05 31.2875 474.797 30.9018 474.479 30.5773L474.477 30.5753C474.158 30.2498 473.78 29.9917 473.363 29.8154C472.947 29.639 472.499 29.5478 472.048 29.5478C471.597 29.5478 471.15 29.639 470.733 29.8154C470.317 29.9917 469.938 30.2498 469.62 30.5753L468.534 31.6837C468.239 31.9851 467.76 31.9849 467.465 31.6837L466.379 30.5763C465.735 29.9193 464.861 29.5498 463.949 29.5498C463.038 29.5498 462.164 29.9193 461.52 30.5763C460.875 31.2333 460.514 32.1244 460.514 33.0527Z" fill="currentColor"/></g></g></symbol><symbol id="i-grid-fill" viewBox="0 0 24 24" fill="none"><g transform="translate(-888.0 -24.0)"><g><rect x="891" y="27" width="8" height="8" rx="1.65947" fill="currentColor"/><rect x="891" y="37" width="8" height="8" rx="1.65947" fill="currentColor"/><rect x="901" y="27" width="8" height="8" rx="1.65947" fill="currentColor"/><rect x="901" y="37" width="8" height="8" rx="1.65947" fill="currentColor"/></g></g></symbol><symbol id="i-eye-fill" viewBox="0 0 24 24" fill="none"><g transform="translate(-984.0 -24.0)"><g><path d="M986.211 35.3C988.461 31.2163 991.949 29 996 29C1000.05 29 1003.54 31.2163 1005.79 35.3C1006.07 35.7663 1006.07 36.2337 1005.79 36.7C1003.54 40.7837 1000.05 43 996 43C991.949 43 988.461 40.7837 986.211 36.7C985.93 36.2337 985.93 35.7663 986.211 35.3Z" fill="currentColor"/><path d="M1000 36C1000 38.209 998.209 40 996 40C993.791 40 992 38.209 992 36C992 33.791 993.791 32 996 32C998.209 32 1000 33.791 1000 36Z" fill="white"/><path d="M999 36C999 37.6569 997.657 39 996 39C994.343 39 993 37.6569 993 36C993 34.3431 994.343 33 996 33C997.657 33 999 34.3431 999 36Z" fill="currentColor"/></g></g></symbol><symbol id="i-comment-fill" viewBox="0 0 24 24" fill="none"><g transform="translate(-504.0 -24.0)"><g><path d="M524 34.7605C524 31.0275 520.419 28 516 28C511.581 28 508 31.0227 508 34.7605C508.113 36.3703 508.761 37.893 509.839 39.078C510.917 40.2629 512.359 41.0396 513.929 41.2799V44L517.775 41.3301C519.401 41.1397 520.912 40.3801 522.048 39.1815C523.183 37.9829 523.874 36.4199 524 34.7605Z" fill="currentColor"/><path d="M516.001 27C520.827 27.0001 525 30.3291 525 34.7321C525 34.7529 525 34.7738 524.999 34.7945C525 37 524.069 38.4578 522.776 39.8204C521.53 41.133 519.888 41.9802 518.114 42.2342L514.329 44.8591C514.084 45.0288 513.767 45.0471 513.505 44.9067C513.243 44.7662 513.078 44.4899 513.078 44.189V42.0716C511.555 41.6988 510.169 40.8775 509.099 39.7024C507.871 38.3541 507.003 37 507.003 34.7896C507.002 34.7704 507 34.7513 507 34.7321C507 30.3237 511.175 27 516.001 27ZM516.001 28.6237C511.776 28.6237 508.6 31.5001 508.6 34.7122C508.6 36.5003 509.299 37.5318 510.272 38.6001C511.254 39.6777 512.567 40.3839 513.997 40.6025C514.388 40.6623 514.677 41.004 514.677 41.4054V42.6525L517.369 40.7869L517.452 40.7363C517.538 40.691 517.631 40.6614 517.728 40.6501C519.211 40.4768 520.588 39.7854 521.624 38.6943C522.652 37.6103 523.4 36.5003 523.4 34.6994C523.379 31.4737 520.219 28.6239 516.001 28.6237Z" fill="currentColor"/></g></g></symbol><symbol id="i-person-fill" viewBox="0 0 24 24" fill="none"><g transform="translate(-600.0 -24.0)"><g><path d="M608.541 37H615.459C616.68 37.0214 617.844 37.6231 618.695 38.6728C619.546 39.7226 620.016 41.1347 620 42.5989V43.9679C620 44.5379 619.537 45 618.967 45H605.033C604.463 45 604 44.5379 604 43.9679V42.5989C603.984 41.1347 604.454 39.7226 605.305 38.6728C606.156 37.6231 607.32 37.0214 608.541 37Z" fill="currentColor"/><path d="M611.648 35C613.858 35 615.648 33.2091 615.648 31C615.648 28.7909 613.858 27 611.648 27C609.439 27 607.648 28.7909 607.648 31C607.648 33.2091 609.439 35 611.648 35Z" fill="currentColor"/></g></g></symbol></svg>
+<div class="wrap">
+ <header class="top">
+  <div class="logo" aria-label="BANDER"><svg viewBox="0 0 105.001 21.126" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BANDER"><g><path d="M50.3603 5.86962C48.9468 4.80945 47.1903 4.18214 45.2874 4.18214C43.3846 4.18214 41.6281 4.80945 40.2145 5.86962V4.18214H36.8145V21.126H40.2145V8.48135C40.5073 8.04432 42.0463 6.65795 44.9905 6.74786C48.1856 6.84614 50.3603 8.9142 50.3603 12.653V21.126H53.7604V12.653C53.7604 9.87818 52.4242 7.41282 50.3603 5.86962Z" fill="currentColor"/><path d="M31.95 4.18214V5.86753C30.5365 4.80945 28.78 4.18214 26.8771 4.18214C22.1994 4.18214 18.4062 7.97322 18.4062 12.653C18.4062 17.3328 22.1994 21.126 26.8771 21.126C28.78 21.126 30.5365 20.4987 31.95 19.4385V21.126H35.3501V4.18214H31.95ZM30.3859 16.1618C27.7616 18.784 24.0667 19.3402 22.1283 17.4018C20.192 15.4655 20.7482 11.7685 23.3704 9.14631C25.9926 6.52203 29.6896 5.9679 31.6259 7.90422C31.743 8.02132 31.8517 8.14469 31.95 8.27643C33.0834 9.7548 33.0353 11.9922 31.95 14.054C31.559 14.7943 31.0362 15.5115 30.3859 16.1618Z" fill="currentColor"/><path d="M68.7703 3.89354e-05V5.86754C67.3568 4.80947 65.6003 4.18215 63.6974 4.18215C59.0197 4.18215 55.2266 7.97324 55.2266 12.653C55.2266 17.3328 59.0197 21.126 63.6974 21.126C65.6003 21.126 67.3568 20.4987 68.7703 19.4385V21.126H72.1704V3.89354e-05H68.7703ZM67.2062 16.1618C64.582 18.784 60.8871 19.3402 58.9486 17.4018C57.0123 15.4655 57.5685 11.7685 60.1907 9.14632C62.8129 6.52204 66.5099 5.96791 68.4462 7.90423C68.5633 8.02133 68.6721 8.14471 68.7703 8.27644C69.9037 9.75482 69.8556 11.9922 68.7703 14.054C68.3793 14.7943 67.8565 15.5115 67.2062 16.1618Z" fill="currentColor"/><path d="M8.47303 4.18211C6.57017 4.18211 4.81368 4.80943 3.40012 5.86751V0H6.61561e-05V21.1259H3.40012V19.4385C4.81368 20.4986 6.57017 21.1259 8.47303 21.1259C13.1507 21.1259 16.9439 17.3328 16.9439 12.653C16.9439 7.9732 13.1507 4.18211 8.47303 4.18211ZM13.5438 14.054C13.1528 14.7942 12.6301 15.5115 11.9797 16.1618C9.35546 18.784 5.66056 19.3402 3.72215 17.4018C1.78583 15.4655 2.34205 11.7685 4.96424 9.14628C7.58642 6.52201 11.2834 5.96788 13.2197 7.90419C13.3368 8.02129 13.4456 8.14467 13.5438 8.2764C14.6772 9.75478 14.6291 11.9922 13.5438 14.054Z" fill="currentColor"/><path d="M94.2635 6.66422C93.8558 7.07198 93.5024 7.5111 93.195 7.97113V4.18214H89.7949V21.126H93.195V12.998C93.195 10.2587 96.2019 8.03805 99.9114 8.03805C100.026 8.03805 100.141 8.04014 100.254 8.04432V4.18214C98.086 4.18214 95.9175 5.0102 94.2635 6.66422Z" fill="currentColor"/><path d="M102.627 21.1259C103.938 21.1259 105.001 20.0634 105.001 18.7526C105.001 17.4418 103.938 16.3793 102.627 16.3793C101.316 16.3793 100.254 17.4418 100.254 18.7526C100.254 20.0634 101.316 21.1259 102.627 21.1259Z" fill="#F59D10"/><path d="M77.8922 17.3558L88.3349 6.91306C88.1802 6.74368 88.0191 6.58267 87.8498 6.42584C87.6783 6.26901 87.5006 6.11846 87.3165 5.97626C85.88 4.85128 84.0733 4.18214 82.1077 4.18214C77.4279 4.18214 73.6348 7.97322 73.6348 12.6551C73.6348 17.337 77.4279 21.126 82.1056 21.126C84.4476 21.126 86.5638 20.1787 88.0965 18.6439L85.3656 15.913C82.9922 18.1169 79.8494 18.6962 77.8922 17.3537V17.3558ZM78.5989 8.65909C80.2362 7.02179 82.2938 6.18955 84.0796 6.26901L76.2068 14.1418C76.1273 12.3561 76.9595 10.2985 78.5968 8.65909H78.5989ZM76.5643 15.7415L85.6793 6.62658C85.903 6.72277 86.1163 6.83987 86.317 6.97579L76.9135 16.3772C76.7776 16.1764 76.6605 15.9632 76.5643 15.7394V15.7415Z" fill="currentColor"/></g></svg><span>릴스 트렌드</span></div>
+  <button class="cb" id="theme" type="button" aria-label="밝기 모드 바꾸기"><svg class="ic"><use href="#i-eye"/></svg></button>
+  <button class="cb" id="toSearch" type="button" aria-label="검색으로 이동"><svg class="ic"><use href="#i-search"/></svg></button>
+ </header>
+
+ <section class="hero" aria-labelledby="h1">
+  <div>
+   <h1 id="h1">요즘 뜨는<br><em>릴스 훅</em> 모아보기</h1>
+   <p class="asof" id="asof">불러오는 중…</p>
+   <div class="seg" id="period" role="group" aria-label="기간">
+    <button data-p="all" class="on" type="button">전체</button>
+    <button data-p="recent" type="button">2026년</button>
+    <button data-p="own" type="button">우리 계정</button>
+    <button data-p="global" type="button">해외</button>
+   </div>
+  </div>
+  <div class="glass stat">
+   <div class="lb"><svg class="ic s"><use href="#i-list"/></svg>훅 유형별 분석 수</div>
+   <div class="big" id="bigN">–<small>개 분석</small></div>
+   <div class="bars" id="bars"></div>
+  </div>
+  <button class="best" id="best" type="button"></button>
+  <div class="mini" id="mini" style="grid-column:1/-1"></div>
+  <p class="insight"><svg class="ic"><use href="#i-info"/></svg><span id="insight"></span></p>
+ </section>
+
+ <div class="sh"><h2>컬렉션</h2><small id="colHint">눌러서 골라 보기</small></div>
+ <div class="cols" id="cols"></div>
+
+ <div class="sh" id="listTop"><h2>릴스 목록</h2><small id="cnt"></small></div>
+ <div class="tools">
+  <label class="sr"><svg class="ic s"><use href="#i-search"/></svg><input id="q" type="search" placeholder="훅 문구, 계정, 아이디어 검색" autocomplete="off"></label>
+  <label class="sel"><span>훅 유형</span><select id="fHook"></select></label>
+  <label class="sel"><span>형식</span><select id="fFmt"></select></label>
+  <label class="sel"><svg class="ic s"><use href="#i-sort"/></svg><select id="fSort"><option value="views">반응 많은 순</option><option value="date">최신 순</option><option value="cmt">댓글 많은 순</option></select></label>
+ </div>
+ <div class="tabs" id="tabs" role="tablist"></div>
+ <div class="grid" id="grid"></div>
+ <footer id="foot"></footer>
+</div>
+
+<nav class="nav" id="nav" aria-label="빠른 이동">
+ <button data-n="home" class="on" type="button" aria-label="홈"><svg class="ic"><use href="#i-home-fill"/></svg></button>
+ <button data-n="hook" type="button" aria-label="훅 분석됨"><svg class="ic"><use href="#i-grid-fill"/></svg></button>
+ <button data-n="search" type="button" aria-label="검색"><svg class="ic"><use href="#i-search"/></svg></button>
+ <button data-n="mark" type="button" aria-label="북마크"><svg class="ic"><use href="#i-bookmark-fill"/></svg><i id="navMk"></i></button>
+</nav>
+
+<dialog id="dlg" aria-label="상세">
+ <div class="dh"><button class="cb" id="close" type="button" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></div>
+ <div id="dbody"></div>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>n==null?'–':n>=1e4?(n/1e4).toFixed(n>=1e5?0:1).replace(/\.0$/,'')+'만':n.toLocaleString('ko-KR');
+const ic=(n,c='ic')=>`<svg class="${c}"><use href="#i-${n}"/></svg>`;
+const COLS={'세션별공감':'c0','합주실':'c1','밈':'c2','공연·무대':'c3','장비':'c4','연습':'c5','기타':'c6'};
+const HOOKS=['파트별나열형','밈템플릿형','상황제목형','질문·밸런스형','퀴즈형','기타'];
+const SHORT={'파트별나열형':'파트나열','밈템플릿형':'밈','상황제목형':'상황','질문·밸런스형':'질문','퀴즈형':'퀴즈','기타':'기타'};
+const SRC={own:['우리 계정','own','B'],global:['해외','gl',null],hashtag:['해시태그','',null]};
+let OWNI='',D=[],st={p:'all',col:null,tab:'all',q:'',hook:'',fmt:'',sort:'views'},marks=new Set();
+try{marks=new Set(JSON.parse(localStorage.getItem('hookMarks')||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem('hookMarks',JSON.stringify([...marks]))}catch(e){}};
+const hookText=it=>it.hook?.hook_0_3s?.text_on_screen||it.caption||'캡션 없음';
+const src=it=>SRC[it.source]||SRC.hashtag;
+const thumb=it=>it.thumb?`<img src="${esc(it.thumb)}" alt="" loading="lazy">`:`<div class="cap">${esc(it.caption||'캡션 없음')}</div>`;
+const bg=it=>`var(--${COLS[(it.collections||[])[0]]||'c6'})`;
+const isGl=it=>it.source==='global';
+
+function base(){return D.filter(it=>st.p==='global'?isGl(it):!isGl(it)&&(st.p==='all'||(st.p==='recent'?it.recent:it.source==='own')))}
+function list(){
+ const q=st.q.trim().toLowerCase();
+ let r=base().filter(it=>(!st.col||(it.collections||[]).includes(st.col))
+  &&(!st.hook||it.hook?.hook_type===st.hook)&&(!st.fmt||it.format===st.fmt)
+  &&(st.tab==='all'||(st.tab==='hook'&&it.hook)||(st.tab==='reel'&&it.reel)||(st.tab==='mark'&&marks.has(it.code)))
+  &&(!q||[hookText(it),it.caption,it.owner,it.hook?.band_remix_idea].join(' ').toLowerCase().includes(q)));
+ const k={views:it=>it.views??it.likes??0,date:it=>it.date||'',cmt:it=>it.comments??0}[st.sort];
+ return r.sort((a,b)=>k(a)<k(b)?1:k(a)>k(b)?-1:0);
+}
+function renderHero(){
+ const b=base(),h=b.filter(i=>i.hook);
+ $('bigN').innerHTML=`${h.length}<small>개 분석 · 전체 ${b.length}개</small>`;
+ const cnt=HOOKS.map(t=>[t,h.filter(i=>i.hook.hook_type===t).length]).filter(x=>x[1]);
+ const mx=Math.max(1,...cnt.map(x=>x[1]));
+ $('bars').innerHTML=cnt.length?cnt.map(([t,n])=>`<div class="${n===mx?'top':''}" title="${esc(t)} ${n}개"><i style="height:${Math.round(n/mx*100)}%"></i><span>${esc(SHORT[t]||t)} ${n}</span></div>`).join(''):'<span style="color:var(--heroSub);font-size:13px">이 기간엔 분석된 훅이 아직 없습니다</span>';
+ const a=[...h].sort((x,y)=>(y.views||0)-(x.views||0))[0];
+ const lbl={all:'전체 최고 반응 훅',recent:'2026년 최고 반응 훅',own:'우리 계정 최고 반응 훅',global:'해외 최고 반응 훅'}[st.p];
+ if(a){$('best').hidden=false;$('best').dataset.code=a.code;$('best').innerHTML=`${a.thumb?`<img src="${esc(a.thumb)}" alt="">`:'<div class="ph"></div>'}<div class="tx"><span class="k">${ic('heart-fill','ic s')}${lbl}</span><q>${esc(hookText(a))}</q><span class="m">${esc(a.owner)} · 재생 ${num(a.views)}</span></div><span class="pill">자세히</span>`}else $('best').hidden=true;
+ if(st.p==='global'){const g=[...h].sort((x,y)=>(y.views||0)-(x.views||0)).slice(0,6),s=g.filter(i=>i.hook.duration_sec&&i.hook.duration_sec<=12).length;$('insight').textContent=`해외 상위 릴스 ${g.length}개 중 ${s}개가 12초 이하입니다. 자막 한 줄로 상황을 던지고 바로 보여 주는 짧은 형식이 많습니다.`}else $('insight').textContent=OWNI;
+ const vs=b.filter(i=>i.views),avg=vs.length?vs.reduce((s,i)=>s+i.views,0)/vs.length:null;
+ const cm=b.reduce((s,i)=>s+(i.comments||0),0);
+ $('mini').innerHTML=`<div class="glass"><b>${num(avg&&Math.round(avg))}</b><small>릴스 평균 재생</small></div><div class="glass"><b>${num(cm)}</b><small>모은 댓글 수</small></div>`;
+}
+function renderCols(){
+ const b=base();
+ $('cols').innerHTML=Object.keys(COLS).map(c=>{
+  const its=b.filter(it=>(it.collections||[]).includes(c));
+  const t=its.find(i=>i.thumb);
+  return `<button class="col${st.col===c?' on':''}" data-c="${esc(c)}" type="button" style="background:var(--${COLS[c]})" aria-pressed="${st.col===c}">${t?`<img src="${esc(t.thumb)}" alt="" loading="lazy">`:''}<span class="bd">${its.length}개</span><span class="ft"><b>${esc(c)}</b><span class="go">${st.col===c?'선택됨':'보기'}</span></span></button>`}).join('');
+}
+function renderTabs(){
+ const b=base(),t=[['all','전체',b.length],['hook','훅 분석',b.filter(i=>i.hook).length],['reel','릴스',b.filter(i=>i.reel).length],['mark','북마크',b.filter(i=>marks.has(i.code)).length]];
+ $('tabs').innerHTML=t.map(([k,l,n])=>`<button data-t="${k}" role="tab" aria-selected="${st.tab===k}" class="${st.tab===k?'on':''}" type="button">${l}<span>${n}</span></button>`).join('');
+ const nm=$('navMk');nm.textContent=marks.size;nm.classList.toggle('y',marks.size>0);
+ const nv={all:'home',hook:'hook',mark:'mark'}[st.tab];
+ [...$('nav').children].forEach(x=>x.classList.toggle('on',x.dataset.n===nv));
+}
+function card(it){
+ const [sl,sc,av]=src(it);
+ return `<article class="it" tabindex="0" data-code="${esc(it.code)}">
+  <div class="th" style="background:${bg(it)}">${thumb(it)}
+   <span class="tag tl${it.reel?'':' post'}">${it.reel?ic('eye-fill')+num(it.views):ic('heart-fill')+num(it.likes)}</span>
+   ${it.format?`<span class="tag tr">${esc(it.format)}</span>`:''}</div>
+  <div class="bd2">
+   <div class="meta"><span class="av ${sc}">${esc(av||(it.owner||'?')[0].toUpperCase())}</span><b>${esc(it.owner)}</b><span class="src ${sc}">${sl}</span></div>
+   <div class="hk">${esc(hookText(it))}</div>
+   <div class="ft">${it.hook?`<button class="ht" data-d="${esc(it.code)}" type="button">${esc(it.hook.hook_type)}<em> · 훅 분석 ›</em></button>`:''}<small>${esc(it.date)}</small>
+    <button class="mk${marks.has(it.code)?' on':''}" data-m="${esc(it.code)}" aria-label="북마크" aria-pressed="${marks.has(it.code)}" type="button">${ic(marks.has(it.code)?'bookmark-fill':'bookmark','ic s')}</button></div>
+  </div>
+  <div class="rv">${it.reel?num(it.views):num(it.likes)}<small>${it.reel?'재생':'좋아요'}</small></div>
+  <a class="ig" href="${esc(it.url)}" target="_blank" rel="noopener" aria-label="${esc(it.owner)} 게시물을 인스타그램에서 열기" tabindex="-1"></a>
+ </article>`;
+}
+function render(){
+ renderHero();renderCols();renderTabs();
+ const r=list();
+ $('cnt').textContent=`${r.length}개 표시`;
+ $('grid').innerHTML=r.length?r.map(card).join(''):`<p class="empty">조건에 맞는 게시물이 없습니다. 필터를 줄여 보세요.</p>`;
+}
+function detail(code){
+ const it=D.find(i=>i.code===code);if(!it)return;
+ const h=it.hook,hk=h?.hook_0_3s||{},[sl]=src(it);
+ $('dbody').innerHTML=`<div class="dl">
+  <div><div class="th" style="background:${bg(it)}">${thumb(it)}</div></div>
+  <div>
+   <span class="src ${src(it)[1]}">${sl} · ${esc(it.owner)} · ${esc(it.date)}${it.search_tag?' · '+esc(it.search_tag):''}</span>
+   <h2>${esc(hookText(it))}</h2>
+   ${h?`<span class="ht">${esc(h.hook_type)}</span>`:''}
+   <div class="nums"><div><b>${num(it.views)}</b><small>재생</small></div><div><b>${num(it.likes)}</b><small>좋아요</small></div><div><b>${num(it.comments)}</b><small>댓글</small></div><div><b>${h?.duration_sec?Math.round(h.duration_sec)+'초':'–'}</b><small>길이${h?.cut_count?` · 약 ${h.cut_count}컷`:''}</small></div></div>
+   ${h?`<div class="sec"><h3>첫 3초</h3><div class="h3s"><div><span>화면</span>${esc(hk.visual||'–')}</div><div><span>자막</span>${esc(hk.text_on_screen||'없음')}</div><div><span>소리</span>${esc(hk.audio||'확인 안 됨')}</div></div></div>
+   <div class="sec"><h3>흐름</h3><p>${esc(h.structure)}</p></div>
+   <div class="sec"><h3>잘된 이유</h3><p>${esc(h.why_it_worked)}</p></div>
+   <div class="sec"><h3>엔딩</h3><p>${esc(h.ending||'–')}</p></div>
+   <div class="idea sec"><h3>밴드쟁이로 바꾸면</h3><p>${esc(h.band_remix_idea)}</p></div>`
+   :`<div class="sec"><h3>캡션</h3><p>${esc(it.caption||'없음')}</p></div><p class="note">아직 훅 분석 전인 게시물입니다. 컬렉션 태그는 캡션 기준${it.guess?' 추정':''}입니다.</p>`}
+   <a class="go2" href="${esc(it.url)}" target="_blank" rel="noopener">${ic('link','ic s')}인스타그램에서 보기</a>
+   ${h&&h.observed===false?'<p class="note">영상을 직접 받지 못해 화면 캡처로 확인한 항목이라 길이·컷 수가 비어 있습니다.</p>':''}
+  </div></div>`;
+ $('dlg').showModal();$('dlg').scrollTop=0;
+}
+const goList=()=>$('listTop').scrollIntoView({behavior:'smooth',block:'start'});
+function bind(){
+ $('period').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.p=b.dataset.p;st.col=null;[...$('period').children].forEach(x=>x.classList.toggle('on',x===b));render()};
+ $('cols').onclick=e=>{const b=e.target.closest('.col');if(!b)return;st.col=st.col===b.dataset.c?null:b.dataset.c;render();if(st.col)goList()};
+ $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.tab=b.dataset.t;render()};
+ $('q').oninput=e=>{st.q=e.target.value;render()};
+ $('fHook').onchange=e=>{st.hook=e.target.value;render()};
+ $('fFmt').onchange=e=>{st.fmt=e.target.value;render()};
+ $('fSort').onchange=e=>{st.sort=e.target.value;render()};
+ $('grid').onclick=e=>{if(e.target.closest('.ig'))return;const d=e.target.closest('.ht');if(d){e.stopPropagation();detail(d.dataset.d);return}const m=e.target.closest('.mk');if(m){e.stopPropagation();const c=m.dataset.m;marks.has(c)?marks.delete(c):marks.add(c);save();render();return}const c=e.target.closest('.it');if(c)detail(c.dataset.code)};
+ $('grid').onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('it'))detail(e.target.dataset.code)};
+ $('best').onclick=()=>$('best').dataset.code&&detail($('best').dataset.code);
+ $('close').onclick=()=>$('dlg').close();
+ $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+ $('toSearch').onclick=()=>{goList();setTimeout(()=>$('q').focus({preventScroll:true}),350)};
+ $('theme').onclick=()=>{const r=document.documentElement,dark=matchMedia('(prefers-color-scheme: dark)').matches,cur=r.dataset.theme||(dark?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark'};
+ $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;
+  if(n==='home'){st.tab='all';render();scrollTo({top:0,behavior:'smooth'});return}
+  if(n==='search'){$('toSearch').click();return}
+  st.tab=n;render();goList()};
+}
+fetch('data.json').then(r=>r.json()).then(j=>{
+ D=j.items;
+ const gl=D.filter(isGl).length;
+ $('asof').textContent=`${j.collected_at} 수집 · 게시물 ${D.length}개${gl?` (해외 ${gl}개)`:''} · 훅 분석 ${D.filter(i=>i.hook).length}개`;
+ $('fHook').innerHTML='<option value="">훅 유형 전체</option>'+HOOKS.filter(h=>D.some(i=>i.hook?.hook_type===h)).map(h=>`<option>${h}</option>`).join('');
+ $('fFmt').innerHTML='<option value="">형식 전체</option>'+[...new Set(D.map(i=>i.format).filter(Boolean))].map(f=>`<option>${esc(f)}</option>`).join('');
+ const own=D.filter(i=>i.source==='own'&&i.hook).sort((x,y)=>(y.views||0)-(x.views||0)).slice(0,6);
+ const n=own.filter(i=>i.hook.hook_type==='파트별나열형').length;
+ OWNI=`우리 계정 반응 상위 ${own.length}개 중 ${n}개가 파트별 나열형입니다. 한 상황에서 파트마다 다르게 고생하고, 마지막에 반전으로 끝납니다.`;
+ $('foot').textContent='출처: 인스타그램 공개 게시물(읽기 전용 수집). 재생·좋아요는 수집 시점 값이고, 컬렉션 태그는 캡션 기준이라 일부 추정이 섞여 있습니다.';
+ bind();render();
+}).catch(()=>{$('grid').innerHTML='<p class="empty">데이터를 불러오지 못했습니다.</p>'});
+}
+</script>
+</body>
+</html>
